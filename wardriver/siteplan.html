@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="utf-8" />
+    <title>Site Plan</title>
+    <link type="text/css" rel="stylesheet" href="site-plan.css" />
+</head>
+
+<body>
+<header>
+    <h1>[WarDrive] Project Plan</h1>
+    <h2>Noah Applehans</h2>
+    <h2>WDD 131</h2>
+    <!-- In the header above, add the name or your site, your name and class number. For example if you are in section 3 you would put WDD 131.03 -->
+</header>
+<main>
+
+    <hr />
+    <h2>Overview</h2>
+    <h3>Purpose</h3>
+    <p>Purpose is to create a simple tool for cybersecurity enthusiasts and the mesh network</p>
+    <!-- change this -->
+
+    <h3>Audience</h3>
+    <p>Cybersecurity or mesh network enthusiasts</p>
+    <!-- change this -->
+
+    <h3>Dynamic elements</h3>
+    <p>Show a live view feed without refresh, and map out any networks that are spotted with the ESP32. This would also show any potential networks or signals that are being sighted by the esp32.</p>
+    <!-- change this -->
+
+    <hr />
+    <h2>Branding</h2>
+    <h3>Website Logo</h3>
+    <img src="images/wardrivelogo.png" alt="logo" />
+    <!-- Replace this with some sort of logo for your site.  A logo can be as simple as the name of your site in a nice font :) -->
+    <img src="#" alt="Logo image" />
+    <hr />
+    <h2>Style Guide</h2>
+
+    <h3>Color Palette</h3>
+    <!--  The colors you choose for a website are one of the most important decisions you will make. Follow the instructions on the activity in iLearn then return and replace the color codes below with the hex color codes (the 6 digit numbers that show at the bottom of each color) for the colors you have chosen below.  You should have at least 2 colors but do not have to fill in all 4 if you do not need them.  -->
+
+    <!-- Copy and paste the URL to your finished palette below Make sure to paste it into both spots -->
+    Palette URL:
+    <a
+            href="https://coolors.co/141414-1f5fbf-6f9ee6-f2a33a-f4f482"
+            target="_blank"
+    >https://coolors.co/141414-1f5fbf-6f9ee6-f2a33a-f4f482</a
+    >
+
+    <table class="colors">
+        <tbody>
+        <tr>
+            <th>Primary</th>
+            <th>Secondary</th>
+            <th>Accent 1</th>
+            <th>Accent 2</th>
+        </tr>
+        <!-- Replace the numbers in the boxes below with your hex color codes. Then switch to the site-plan.css file and change your colors there as well. -->
+        <tr>
+            <td class="primary">[#141414]</td>
+            <td class="secondary">[#1F5FBF]</td>
+            <td class="accent1">[#6F9EE6]</td>
+            <td class="accent2">[#F2A33A]</td>
+        </tr>
+        </tbody>
+    </table>
+
+
+
+    <h3>Pseudocode for your project</h3>
+
+    <p>
+        state = { filters: {search:"", enc:"All", since:"Today"},
+        page: 1, sort: "ssid asc", feed: [], devices: [] }
+
+        onLoad():
+        map = Leaflet.map("map").setView(defaultCenter)
+        markers = Leaflet.markerClusterGroup()
+        map.add(markers)
+        loadAll()
+        socket = connect("/live")
+        socket.on("network", onNewSighting)
+        socket.on("device",  onDeviceUpdate)
+
+        loadAll():
+        renderStats(GET /api/stats)
+        nets = GET /api/networks?{filters, page, sort}
+        renderMap(nets); renderTable(nets)
+        renderDevices(GET /api/devices)
+
+        renderMap(nets):
+        markers.clear()
+        for n in nets:
+        m = circleMarker(n.lat, n.lon, color = ENC_COLORS[n.encryption])
+        m.popup("{ssid} / {bssid} / {rssi} dBm / ch {channel} / {encryption}")
+        markers.add(m)
+
+        onNewSighting(obs):
+        state.feed.prepend(obs); keep last 50
+        renderFeed()
+        if matchesFilters(obs): add or update its marker
+        debounce(2s): renderStats(GET /api/stats)
+
+        onApply():   state.filters = readForm(); state.page = 1; loadAll()
+        onExport():  download GET /api/networks.csv?{filters}
+        onSort(col): toggle asc/desc; reload table
+        onPage(n):   state.page = n; reload table
+
+        onDeviceUpdate(d):
+        update d in state.devices; renderDevices()
+
+        every 30s:   mark devices offline if lastHeartbeat > 60s ago
+
+        ENC_COLORS = { Open: amber #F2A33A, WEP: light gray, WPA: mid gray,
+        WPA2: #1F5FBF, WPA3: #141414 }
+
+
+    </p>
+
+    <h3>Wireframes</h3>
+    <p>
+       <img src="images/wardrive-wireframe-desktop.png" alt="Wireframe" />
+        <img src="images/wardrive-wireframe-phone.png" alt="Wireframe" />
+        <img src="images/wardrive-wireframe-phone-network-detail.png" alt="Wireframe" />
+    </p>
+
+    <h3>Landing page</h3>
+    <p>
+        [Any additional details about home that the wireframe does not make
+        clear]
+    </p>
+    <img src="#" alt="home page wireframe" />
+
+    <h3>[Page 2 if needed]</h3>
+    <p>
+        [Any additional details about page 2 that the wireframe does not make
+        clear]
+    </p>
+    <img src="#" alt="page 2 wireframe" />
+</main>
+</body>
+</html>
