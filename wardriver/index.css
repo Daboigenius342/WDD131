@@ -1,0 +1,235 @@
+/* ---------- Tokens (palette from siteplan.html) ---------- */
+:root {
+  --bg: #f3f3f3;
+  --card: #fff;
+  --ink: #141414;
+  --muted: #555;
+  --line: #ccc;
+  --accent: #1f5fbf;
+  --accent-light: #6f9ee6;
+  --offline: #999;
+  /* Encryption colors: same as ENC_COLORS in the site plan */
+  --open: #f2a33a;
+  --wep: #c9c9c9;
+  --wpa: #8f8f8f;
+  --wpa2: #1f5fbf;
+  --wpa3: #141414;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+}
+.mono, .bssid, time, .rssi { font-family: var(--mono); }
+.muted { color: var(--muted); }
+h1 { font-size: 20px; margin: 0; }
+h2 {
+  font-size: 12px; text-transform: uppercase; font-weight: 700;
+  letter-spacing: 0.08em; margin: 0;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.card {
+  background: var(--card); border: 2px solid var(--ink); padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* ---------- Header ---------- */
+header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px;
+  background: #fff; border-bottom: 2px solid var(--ink); padding: 14px 32px;
+}
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.logo { height: 40px; width: auto; display: block; }
+nav[aria-label="Views"] { display: flex; gap: 8px; }
+nav[aria-label="Views"] button {
+  height: 44px; min-width: 44px; padding: 0 18px;
+  background: #fff; color: var(--ink); border: 2px solid var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+nav[aria-label="Views"] button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.status-pill {
+  order: 1; /* sits right of the nav on desktop */
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
+  border: 2px solid var(--accent); color: var(--accent); font-weight: 600;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+#live-status.disconnected { border-color: var(--offline); color: var(--offline); }
+#live-status.disconnected .dot { background: transparent; border: 2px solid var(--offline); }
+
+/* ---------- Layout ---------- */
+main {
+  max-width: 1440px; margin: 0 auto; padding: 24px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+#stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { gap: 2px; }
+.stat-total { grid-column: 1 / -1; order: 1; } /* full-width second row on desktop */
+.stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.stat-value { font-size: 32px; font-weight: 700; line-height: 1.2; }
+
+/* Desktop order: stats, networks, map row, devices */
+.networks { order: 1; }
+.map-row { order: 2; display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.devices-section { order: 3; }
+
+.map-section { flex: 999 1 560px; position: relative; }
+.sidebar { flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px; }
+#map { height: 560px; border: 2px solid var(--ink); background: #e8e8e8; }
+.feed-card { flex: 1; }
+.panel-tabs { display: none; }
+
+/* ---------- Legend (sits on top of the map) + markers ---------- */
+#legend {
+  position: absolute; left: 16px; bottom: 16px; z-index: 500;
+  display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 8px 14px; list-style: none;
+  background: #fff; border: 2px solid var(--ink); font-size: 13px;
+}
+#legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); }
+.swatch.OPEN, .marker-open { background: var(--open); }
+.swatch.WEP,  .marker-wep  { background: var(--wep); }
+.swatch.WPA,  .marker-wpa  { background: var(--wpa); }
+.swatch.WPA2, .marker-wpa2 { background: var(--wpa2); }
+.swatch.WPA3, .marker-wpa3 { background: var(--wpa3); }
+[class^="marker-"], [class*=" marker-"] { border: 2px solid var(--ink); border-radius: 50%; }
+
+/* ---------- Forms + buttons ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { font-size: 13px; font-weight: 600; }
+input, select {
+  height: 44px; width: 100%; padding: 0 12px;
+  border: 2px solid var(--muted); background: #fff; font: inherit; color: var(--ink);
+}
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn {
+  min-height: 44px; min-width: 44px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fff; color: var(--ink); border: 2px solid var(--ink);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn[aria-current="page"] { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Live feed ---------- */
+#feed { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+#feed li {
+  display: grid; grid-template-columns: 48px 1fr 44px 52px; gap: 8px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+#feed li > :nth-child(2) { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.badge {
+  display: inline-block; text-align: center; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--ink); border-left-width: 5px; padding: 1px 4px;
+}
+.badge.OPEN { border-left-color: var(--open); }
+.badge.WEP  { border-left-color: var(--wep); }
+.badge.WPA  { border-left-color: var(--wpa); }
+.badge.WPA2 { border-left-color: var(--wpa2); }
+.badge.WPA3 { border-left-color: var(--wpa3); }
+
+/* ---------- Networks table ---------- */
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hint { display: none; margin: 0; color: var(--muted); font-size: 13px; }
+#pager { display: flex; justify-content: flex-end; gap: 8px; }
+#page-num { display: flex; gap: 8px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 860px; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px; }
+thead th { border-bottom: 3px solid var(--ink); font-weight: 600; }
+th[data-sort] { cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after  { content: " ▲"; }
+th[aria-sort="descending"]::after { content: " ▼"; }
+tbody td { border-bottom: 1px solid var(--line); }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--bg); }
+tbody tr.selected { box-shadow: inset 4px 0 0 var(--accent); }
+
+/* ---------- Devices ---------- */
+#devices { display: flex; flex-direction: column; gap: 12px; }
+.device { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 14px 20px; }
+.device.online { border: 2px solid var(--ink); }
+.device.online .dot { background: var(--accent); }
+.device.offline { border: 2px dashed var(--offline); color: var(--muted); }
+.device.offline .dot { background: transparent; border: 2px solid var(--muted); }
+
+/* ---------- Network detail sheet ---------- */
+#net-detail {
+  width: min(560px, 100%); max-width: 100%; margin: auto auto 0; padding: 24px;
+  border: none; border-top: 2px solid var(--ink);
+}
+#net-detail::backdrop { background: rgb(0 0 0 / 0.5); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+#d-title { font-size: 24px; text-transform: none; letter-spacing: 0; }
+#d-sub { margin: 2px 0 0; }
+.detail-list { display: grid; grid-template-columns: 120px 1fr; margin: 16px 0; border-top: 1px solid var(--line); }
+.detail-list dt, .detail-list dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.detail-list dt { font-weight: 600; color: var(--muted); }
+
+/* ---------- Phone ---------- */
+@media (max-width: 768px) {
+  header, main { padding-left: 16px; padding-right: 16px; }
+  .brand { flex: 1; }
+  /* The logo already says WARDRIVE, so the title is hidden visually (still read by screen readers) */
+  .brand h1 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .status-pill { order: 0; }
+  nav[aria-label="Views"] { order: 2; width: 100%; }
+  nav[aria-label="Views"] button { flex: 1; }
+
+  #stats { grid-template-columns: 1fr 1fr; }
+  .stat-total { grid-column: auto; order: 0; }
+
+  /* Phone order: stats, map, sidebar, networks, devices */
+  .map-row { order: 0; flex-direction: column; }
+  .map-section, .sidebar { flex: none; }
+  #map { height: 380px; }
+  #legend { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; gap: 8px; }
+
+  .sidebar { gap: 0; }
+  .panel-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .panel-tabs button {
+    height: 52px; font: inherit; font-weight: 600; cursor: pointer;
+    background: #fff; color: var(--ink); border: 2px solid var(--ink); border-bottom: 0;
+  }
+  .panel-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .sidebar[data-panel="filters"] .feed-card,
+  .sidebar[data-panel="feed"] #filters { display: none; }
+
+  .hint { display: block; }
+  /* Show only SSID, RSSI, Enc */
+  table { min-width: 0; }
+  th:nth-child(2), td:nth-child(2),
+  th:nth-child(4), td:nth-child(4),
+  th:nth-child(6), td:nth-child(6),
+  th:nth-child(7), td:nth-child(7) { display: none; }
+  #pager { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  body { background: #fff; }
+  nav, #live-status, .sidebar, #pager, .map-row { display: none; }
+  .card { border: 1px solid #000; break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; }
+}
