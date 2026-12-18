@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrive Dashboard</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="/vendor/markercluster/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">WD</div><span>Wardrive Dashboard</span></div>
+  <nav class="tabs">
+    <button type="button" data-view="viewMap" aria-pressed="true">Map</button>
+    <button type="button" data-view="viewNetworks" aria-pressed="false">Networks</button>
+    <button type="button" data-view="viewDevices" aria-pressed="false">Devices</button>
+  </nav>
+  <div id="live" class="pill off" role="status"><span class="dot"></span><span id="liveText">Connecting…</span></div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="card stat"><span class="label">Total nets</span><span id="statTotal" class="value">—</span></div>
+    <div class="card stat"><span class="label">Open nets</span><span id="statOpen" class="value">—</span></div>
+    <div class="card stat"><span class="label">WPA2/3</span><span id="statWpa" class="value">—</span></div>
+    <div class="card stat"><span class="label">Devices online</span><span id="statDevices" class="value">—</span></div>
+  </section>
+
+  <div id="viewMap" class="row">
+    <section class="mapWrap">
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="swatch OPEN"></i>Open</span>
+        <span><i class="swatch WEP"></i>WEP</span>
+        <span><i class="swatch WPA"></i>WPA</span>
+        <span><i class="swatch WPA2"></i>WPA2</span>
+        <span><i class="swatch WPA3"></i>WPA3</span>
+        <span><i class="swatch OTHER"></i>Other</span>
+        <span><i class="swatch ME"></i>You</span>
+        <span id="gps" class="gps off">Location: off</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <form id="filters" class="card">
+        <h2>Filters</h2>
+        <label>Search <input name="q" type="search" placeholder="SSID or BSSID…" maxlength="64" autocomplete="off"></label>
+        <div class="two">
+          <label>Encryption
+            <select name="enc">
+              <option value="">All</option>
+              <option>OPEN</option><option>WEP</option><option>WPA</option>
+              <option>WPA2</option><option>WPA3</option><option>OTHER</option>
+            </select>
+          </label>
+          <label>Since
+            <select name="since">
+              <option value="1h">Last hour</option>
+              <option value="24h">Today</option>
+              <option value="7d">7 days</option>
+              <option value="" selected>All time</option>
+            </select>
+          </label>
+        </div>
+        <div class="two">
+          <button type="submit" class="btn primary">Apply</button>
+          <a id="export" class="btn" href="/api/export.csv">Export CSV</a>
+        </div>
+      </form>
+
+      <section class="card feed">
+        <h2>Live feed</h2>
+        <ul id="feed"><li class="empty">Waiting for scans…</li></ul>
+      </section>
+    </aside>
+  </div>
+
+  <section id="viewNetworks" class="card">
+    <div class="bar">
+      <h2>Networks <span id="netCount" class="muted"></span></h2>
+      <div class="pager">
+        <button type="button" id="prev" class="btn sq" aria-label="Previous page">‹</button>
+        <span id="pageNum" class="mono">1 / 1</span>
+        <button type="button" id="next" class="btn sq" aria-label="Next page">›</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>SSID</th><th>BSSID</th><th>RSSI</th><th>Ch</th><th>Enc</th><th>Last seen</th><th>Lat/Lon</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="viewDevices" class="card">
+    <h2>Devices</h2>
+    <div id="devices"><p class="muted">No devices yet.</p></div>
+  </section>
+</main>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/vendor/markercluster/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

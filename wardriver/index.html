@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Live wardriving dashboard: networks spotted by ESP32 scanners, mapped in real time.">
+  <title>Wardrive Dashboard</title>
+
+  <!-- Leaflet map + clustering -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img class="logo" src="images/wardrivelogo.png" alt="Wardrive logo" width="138" height="40">
+      <h1>Wardrive Dashboard</h1>
+    </div>
+
+    <div id="live-status" class="status-pill" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="status-text">Live</span>
+    </div>
+
+    <nav aria-label="Views">
+      <button type="button" data-view="map" aria-pressed="true">Map</button>
+      <button type="button" data-view="networks" aria-pressed="false">Networks</button>
+      <button type="button" data-view="devices" aria-pressed="false">Devices</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Stats (Total is full-width on desktop, first card on phone) -->
+    <section id="stats" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="sr-only">Summary</h2>
+      <div class="stat card stat-total">
+        <span class="stat-label">Total nets</span>
+        <span id="stat-total" class="stat-value">—</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">Open nets</span>
+        <span id="stat-open" class="stat-value">—</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">WPA2/3</span>
+        <span id="stat-wpa" class="stat-value">—</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">Devices online</span>
+        <span id="stat-devices" class="stat-value">—</span>
+      </div>
+    </section>
+
+    <!-- 2. Map + sidebar (shown below the table on desktop, above it on phone) -->
+    <div class="map-row">
+      <section class="map-section" aria-labelledby="map-heading">
+        <h2 id="map-heading" class="sr-only">Map</h2>
+        <div id="map"></div>
+        <ul id="legend" aria-label="Encryption legend">
+          <li><span class="swatch OPEN"></span>Open</li>
+          <li><span class="swatch WEP"></span>WEP</li>
+          <li><span class="swatch WPA"></span>WPA</li>
+          <li><span class="swatch WPA2"></span>WPA2</li>
+          <li><span class="swatch WPA3"></span>WPA3</li>
+        </ul>
+      </section>
+
+      <!-- data-panel picks which card shows on phones: "filters" or "feed" -->
+      <aside class="sidebar" data-panel="filters" aria-label="Filters and live feed">
+        <div class="panel-tabs" role="tablist" aria-label="Sidebar">
+          <button type="button" role="tab" data-panel="filters" aria-selected="true" aria-controls="filters">Filters</button>
+          <button type="button" role="tab" data-panel="feed" aria-selected="false" aria-controls="feed-panel">Live feed</button>
+        </div>
+
+        <form id="filters" class="card" aria-labelledby="filters-heading">
+          <h2 id="filters-heading">Filters</h2>
+
+          <div class="field">
+            <label for="q">Search</label>
+            <input id="q" name="q" type="search" placeholder="SSID or BSSID…" autocomplete="off">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="enc">Encryption</label>
+              <select id="enc" name="enc">
+                <option value="">All</option>
+                <option value="OPEN">Open</option>
+                <option value="WEP">WEP</option>
+                <option value="WPA">WPA</option>
+                <option value="WPA2">WPA2</option>
+                <option value="WPA3">WPA3</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="since">Since</label>
+              <select id="since" name="since">
+                <option value="1h">Last hour</option>
+                <option value="24h" selected>Today</option>
+                <option value="7d">7 days</option>
+                <option value="all">All time</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Apply</button>
+            <a id="export" class="btn" href="/api/export.csv">Export CSV</a>
+          </div>
+        </form>
+
+        <section id="feed-panel" class="card feed-card" aria-labelledby="feed-heading">
+          <h2 id="feed-heading">Live feed</h2>
+          <div aria-live="polite">
+            <ul id="feed"></ul>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 3. Networks table -->
+    <section class="card networks" aria-labelledby="networks-heading">
+      <div class="section-head">
+        <h2 id="networks-heading">Networks</h2>
+        <p class="hint">Tap a row for details</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-sort="ssid">SSID</th>
+              <th scope="col" data-sort="bssid">BSSID</th>
+              <th scope="col" data-sort="rssi">RSSI</th>
+              <th scope="col" data-sort="channel">Ch</th>
+              <th scope="col" data-sort="enc">Enc</th>
+              <th scope="col" data-sort="last_seen">Last seen</th>
+              <th scope="col">Lat/Lon</th>
+            </tr>
+          </thead>
+          <tbody id="net-rows"></tbody>
+        </table>
+      </div>
+      <nav id="pager" aria-label="Table pages">
+        <button type="button" id="prev" class="btn" aria-label="Previous page">‹</button>
+        <!-- app.js fills this with page buttons; mark the current one aria-current="page" -->
+        <div id="page-num">
+          <button type="button" class="btn" aria-current="page">1</button>
+        </div>
+        <button type="button" id="next" class="btn" aria-label="Next page">›</button>
+      </nav>
+    </section>
+
+    <!-- 4. Devices -->
+    <section class="card devices-section" aria-labelledby="devices-heading">
+      <h2 id="devices-heading">Devices</h2>
+      <div id="devices"></div>
+    </section>
+  </main>
+
+  <!-- Network detail (phone bottom sheet). Open with netDetail.showModal() -->
+  <dialog id="net-detail" aria-labelledby="d-title">
+    <div class="sheet-head">
+      <div>
+        <h2 id="d-title">—</h2>
+        <p id="d-sub" class="muted">—</p>
+      </div>
+      <button type="button" id="d-close" class="btn" aria-label="Close">✕</button>
+    </div>
+    <dl class="detail-list">
+      <dt>SSID</dt>       <dd id="d-ssid">—</dd>
+      <dt>BSSID</dt>      <dd id="d-bssid" class="mono">—</dd>
+      <dt>RSSI</dt>       <dd id="d-rssi" class="mono">—</dd>
+      <dt>Channel</dt>    <dd id="d-ch">—</dd>
+      <dt>Encryption</dt> <dd id="d-enc">—</dd>
+      <dt>Last seen</dt>  <dd id="d-seen" class="mono">—</dd>
+      <dt>Lat/Lon</dt>    <dd id="d-latlon" class="mono">—</dd>
+    </dl>
+    <div class="actions">
+      <button type="button" id="d-show-map" class="btn primary">Show on map</button>
+      <button type="button" id="d-back" class="btn">Back to list</button>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="index.js" defer></script>
+</body>
+</html>
